@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Зарплата — облік і прогноз",
+  "short_name": "Зарплата",
+  "version": "1.0.0",
+  "description": "Записуйте щоденний заробіток, бачте свою частку за ставкою та прогноз зарплати до дня виплати.",
+  "minimum_chrome_version": "111",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1pe9WeCAT1cDDWAiwvwxDqtnBjjI/n11gWvO//ry1l3dj5BdMzkGzAsaUlxkGSSWnkk0L0ITW3w8baBBtGfIYbR2I80SxWj6On91hTmRr+kmemHUEAm+xAZZvXed/7qV8BW9k2syXVayO1fwb14Dv0cP0pBkDoV9UF4jmjD8UBoZnbiOB1XjwIwSDM3eahnXayNrLpMrmdLXjAaF0Fq7rcNDPq+rgjfJ8fATq2BkgYHg6gjNhcUt1Wmc5nXDBHASG3tRccZZpn0uiHcvtQTOiJqsRegZ28Aqjcb/Jw5Iw12r295LX16mzRCemuJeUfyxe0f+neTum6GvBh+Wl/vm8QIDAQAB",
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "Зарплата",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png" }
+  },
+  "options_page": "src/app/app.html",
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" }
+}

@@ -1,0 +1,37 @@
+body { width: 368px; min-height: 200px; }
+#root { display: grid; gap: 8px; padding: 10px 12px 12px; }
+
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 2px 2px 2px 4px; }
+.top h1 { margin: 0; font: 600 17px/1.25 var(--font-display); letter-spacing: -0.02em; }
+.top .sub { font-size: 12px; color: var(--text-2); }
+.top .tools { display: flex; gap: 2px; margin-right: -4px; }
+
+.hero { display: grid; gap: 4px; }
+.hero .meta { font-size: 13px; color: var(--text-2); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.threshold { margin-top: 10px; display: grid; gap: 6px; }
+.threshold .label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); }
+
+.forecast { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2px 12px; margin-top: 12px; padding-top: 12px; border-top: 0.5px solid var(--separator); }
+.forecast .figure { color: var(--accent); }
+.forecast .side { text-align: right; font-size: 12px; color: var(--text-2); line-height: 1.5; }
+.forecast .note { grid-column: 1 / -1; font-size: 12px; color: var(--text-2); margin-top: 4px; }
+
+.entry-form { display: grid; gap: 8px; }
+.form-top { display: flex; gap: 8px; align-items: center; }
+.form-top .amount-field { flex: 1; }
+.form-top .btn { height: 48px; border-radius: 14px; padding: 0 16px; }
+.amount-field input { height: 48px; }
+.form-hint { min-height: 20px; font-size: 12px; color: var(--text-2); padding: 0 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.form-bottom { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.form-bottom .note-field { flex: 1 1 100%; height: 32px; font-size: 13px; }
+.form-bottom .date-field { height: 28px; width: auto; font-size: 12px; }
+
+.recent .list > li { min-height: 40px; padding: 5px 8px 5px 14px; }
+.recent .list > li + li::before { left: 14px; }
+.recent-head { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 6px 6px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.edit-grid { grid-template-columns: 1fr 1fr; }
+.edit-grid > :last-child { grid-column: 1 / -1; }
+
+.note-toggle { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; margin-left: auto; }
+.recent .entry .amount { font-size: 13px; }
+.recent .entry .note { font-size: 12px; }

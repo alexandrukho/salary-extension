@@ -371,6 +371,29 @@ function settingsView() {
   payDay.onchange = savePeriod;
   const p = periodById(current, state.settings.periodStartDay);
 
+  /* reminder --------------------------------------------------------------- */
+  const rem = state.settings.reminder;
+  const remSwitch = h('input', { type: 'checkbox', role: 'switch', checked: rem.enabled, 'aria-label': 'Нагадувати ввечері' });
+  const remTime = h('input.field.small.time-field', { type: 'time', value: rem.time, disabled: !rem.enabled, 'aria-label': 'Час нагадування' });
+  async function saveReminder() {
+    remTime.disabled = !remSwitch.checked;
+    if (!remTime.value) return remTime.classList.add('invalid');
+    remTime.classList.remove('invalid');
+    try {
+      await store.saveSettings({ ...state.settings, reminder: { enabled: remSwitch.checked, time: remTime.value } });
+      toast(remSwitch.checked ? `Нагадування щодня о ${remTime.value}` : 'Нагадування вимкнено');
+    } catch (err) {
+      reportError(err);
+    }
+  }
+  remSwitch.onchange = saveReminder;
+  remTime.onchange = saveReminder;
+  async function testReminder() {
+    const res = await chrome.runtime.sendMessage({ type: 'test-reminder' }).catch((err) => ({ error: String(err) }));
+    if (res?.error) reportError(new Error(res.error));
+    else toast('Пробне нагадування надіслано. Якщо його не видно — дозвольте сповіщення для Chrome у системі.');
+  }
+
   /* sync & data -------------------------------------------------------------- */
   const usage = h('div.usage', h('div.row', h('span', 'Використано'), h('span.muted', '…')), h('div.progress', h('span', { style: { width: '0%' } })));
   store.usage().then((bytes) => {
@@ -404,6 +427,14 @@ function settingsView() {
         h('li', h('div.row-label', 'Період починається', h('small', 'з цього числа попереднього місяця')), h('span.unit', startDay, 'числа')),
         h('li', h('div.row-label', 'День виплати'), h('span.unit', payDay, 'числа'))),
       h('p.list-footer', `Зараз: ${dayMonth(p.start)} – ${dayMonth(p.end)}, виплата ${dayMonth(periodStats([], current, state.settings, state.today).payout)}. Якщо вказати 1 — період буде календарним місяцем.`)),
+
+    h('section',
+      h('h2.list-header', 'Нагадування'),
+      h('ul.list',
+        h('li', h('div.row-label', 'Нагадувати ввечері', h('small', 'Лише якщо за сьогодні ще немає жодного запису')), h('label.switch', remSwitch, h('span'))),
+        h('li', h('div.row-label', 'Час'), remTime),
+        h('li', h('div.row-label', 'Перевірити', h('small', 'Надіслати нагадування зараз')), h('button.btn.small.secondary', { type: 'button', onclick: testReminder }, 'Надіслати'))),
+      h('p.list-footer', 'Нагадування приходить, коли Chrome відкритий. Якщо ви внесли заробіток на іншому пристрої, нагадування не буде. На Mac сповіщення Chrome мають бути дозволені в Системних параметрах → Сповіщення.')),
 
     h('section',
       h('h2.list-header', 'Синхронізація'),

@@ -239,7 +239,7 @@ await step('settings: new tiers apply from the current period, past periods keep
 
 await step('settings: manual override for the period', async () => {
   const page = await open(ctx, 'app/app.html#settings', { width: 1200, height: 900 });
-  await page.locator('.switch').click();
+  await page.getByRole('switch', { name: 'Задати ставку вручну' }).locator('..').click();
   await page.getByLabel('Ставка вручну, %').fill('45');
   await page.getByLabel('Ставка вручну, %').press('Tab');
   await page.waitForFunction(async () => (await chrome.storage.sync.get('settings')).settings.overrides['2026-12'] === 45);
@@ -272,6 +272,49 @@ await step('settings: period start day 1 switches to calendar months', async () 
   await page.getByLabel('День початку періоду').fill('26');
   await page.getByLabel('День початку періоду').press('Tab');
   await page.waitForFunction(() => document.body.innerText.includes('26 листопада – 25 грудня'));
+  await page.close();
+});
+
+await step('reminder: alarm is scheduled for 20:00 by default', async () => {
+  const sw = ctx.serviceWorkers()[0] ?? (await ctx.waitForEvent('serviceworker'));
+  const alarm = await sw.evaluate(async () => { await self.__reminder.schedule(); return chrome.alarms.get(self.__reminder.ALARM); });
+  const at = new Date(alarm.scheduledTime);
+  assert.equal(`${at.getHours()}:${String(at.getMinutes()).padStart(2, '0')}`, '20:00');
+});
+
+await step('reminder: silent when today has entries, shown when it has none', async () => {
+  const sw = ctx.serviceWorkers()[0];
+  assert.equal(await sw.evaluate(() => self.__reminder.notify()), false); // seeded data has an entry today
+  const shown = await sw.evaluate(async () => {
+    const today = new Date();
+    const key = `e:${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+    const day = today.getDate();
+    const { [key]: rows = [] } = await chrome.storage.sync.get(key);
+    await chrome.storage.sync.set({ [key]: rows.filter((r) => r[1] !== day) });
+    return self.__reminder.notify();
+  });
+  assert.equal(shown, true);
+});
+
+await step('reminder settings: turning it off clears the alarm', async () => {
+  const page = await open(ctx, 'app/app.html#settings', { width: 1200, height: 1000 });
+  await page.getByRole('switch', { name: 'Нагадувати ввечері' }).locator('..').click();
+  const sw = ctx.serviceWorkers()[0];
+  await sw.evaluate(() => new Promise((ok) => {
+    const check = async () => ((await chrome.alarms.get(self.__reminder.ALARM)) ? setTimeout(check, 50) : ok());
+    check();
+  }));
+  await page.getByRole('switch', { name: 'Нагадувати ввечері' }).locator('..').click();
+  await page.getByLabel('Час нагадування').fill('21:30');
+  await page.getByLabel('Час нагадування').press('Tab');
+  await sw.evaluate(() => new Promise((ok) => {
+    const check = async () => {
+      const a = await chrome.alarms.get(self.__reminder.ALARM);
+      a && new Date(a.scheduledTime).getHours() === 21 ? ok() : setTimeout(check, 50);
+    };
+    check();
+  }));
+  await page.screenshot({ path: join(shots, 'settings.png'), fullPage: true });
   await page.close();
 });
 

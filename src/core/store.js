@@ -9,6 +9,7 @@
 
 import { DEFAULT_SETTINGS } from './calc.js';
 import { isValidISO, monthKey, pad } from './dates.js';
+import { normalizeReminder } from './reminder.js';
 
 export const QUOTA_BYTES = 102400;
 export const QUOTA_BYTES_PER_ITEM = 8192;
@@ -58,6 +59,7 @@ export function normalizeSettings(raw) {
   for (const [k, v] of Object.entries(s.overrides)) {
     if (!/^\d{4}-\d{2}$/.test(k) || typeof v !== 'number' || v < 0 || v > 100) delete s.overrides[k];
   }
+  s.reminder = normalizeReminder(s.reminder);
   return s;
 }
 
